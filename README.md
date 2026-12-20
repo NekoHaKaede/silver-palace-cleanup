@@ -20,7 +20,9 @@
 
 ## 下载与使用
 
-直接下载仓库中的 [`dist/SilverPalaceCleanup.exe`](dist/SilverPalaceCleanup.exe)，无需安装。
+**推荐：[从 GitHub Releases 下载 v1.0.0](https://github.com/NekoHaKaede/silver-palace-cleanup/releases/latest)**，
+直接获取 `SilverPalaceCleanup.exe` 和 `SHA256SUMS.txt`。也可以使用仓库中的
+[`dist/SilverPalaceCleanup.exe`](dist/SilverPalaceCleanup.exe)，无需安装。
 
 1. 关闭游戏窗口，或正常退出游戏。
 2. 双击 `SilverPalaceCleanup.exe`。
