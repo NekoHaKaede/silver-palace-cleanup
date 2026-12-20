@@ -1,0 +1,17 @@
+# Editors and local settings
+.vs/
+.idea/
+*.user
+*.suo
+
+# Build and test intermediates
+tests/.build/
+tests/fixture/
+tests/wrong/
+*.pdb
+*.log
+*.tmp
+
+# OS metadata
+Thumbs.db
+.DS_Store
