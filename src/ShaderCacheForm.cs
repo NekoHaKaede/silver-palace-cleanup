@@ -27,6 +27,7 @@ namespace SilverPalaceCleanup
         private readonly Label _statusGlyph;
         private readonly Label _statusTitle;
         private readonly Label _statusDetail;
+        private readonly Label _identityLabel;
         private readonly Button _refreshButton;
         private readonly Button _cleanButton;
         private ShaderCacheInfo _info;
@@ -48,11 +49,11 @@ namespace SilverPalaceCleanup
                 ? @"%LOCALAPPDATA%\NVIDIA\DXCache"
                 : _cacheDirectory;
 
-            Text = "NVIDIA 着色器缓存清理";
+            Text = "SilverPalace 着色器缓存清理";
             Font = new Font("Microsoft YaHei UI", 9.5f, FontStyle.Regular);
             BackColor = Page;
             ForeColor = Ink;
-            ClientSize = new Size(640, 458);
+            ClientSize = new Size(640, 500);
             FormBorderStyle = FormBorderStyle.FixedDialog;
             MaximizeBox = false;
             MinimizeBox = false;
@@ -69,7 +70,7 @@ namespace SilverPalaceCleanup
             Controls.Add(header);
 
             Label heading = new Label();
-            heading.Text = "NVIDIA 着色器缓存清理";
+            heading.Text = "SilverPalace 着色器缓存";
             heading.AutoSize = false;
             heading.Location = new Point(24, 13);
             heading.Size = new Size(592, 36);
@@ -80,7 +81,7 @@ namespace SilverPalaceCleanup
             header.Controls.Add(heading);
 
             Label subheading = new Label();
-            subheading.Text = "清理 DXCache 的 .nvph 缓存 · 释放 C 盘空间";
+            subheading.Text = "只清理《白银之城》旧实例留下的重复缓存组 · 不动其他游戏";
             subheading.AutoSize = false;
             subheading.Location = new Point(25, 49);
             subheading.Size = new Size(590, 24);
@@ -92,7 +93,7 @@ namespace SilverPalaceCleanup
 
             Panel card = new Panel();
             card.Location = new Point(24, 101);
-            card.Size = new Size(592, 99);
+            card.Size = new Size(592, 105);
             card.BackColor = Color.White;
             card.Paint += delegate(object sender, PaintEventArgs e)
             {
@@ -105,7 +106,7 @@ namespace SilverPalaceCleanup
 
             _statusGlyph = new Label();
             _statusGlyph.AutoSize = false;
-            _statusGlyph.Location = new Point(14, 19);
+            _statusGlyph.Location = new Point(14, 22);
             _statusGlyph.Size = new Size(48, 56);
             _statusGlyph.Font = new Font("Segoe UI Symbol", 23f, FontStyle.Bold);
             _statusGlyph.Text = "●";
@@ -115,8 +116,8 @@ namespace SilverPalaceCleanup
 
             _statusTitle = new Label();
             _statusTitle.AutoSize = false;
-            _statusTitle.Location = new Point(70, 13);
-            _statusTitle.Size = new Size(506, 34);
+            _statusTitle.Location = new Point(70, 15);
+            _statusTitle.Size = new Size(506, 36);
             _statusTitle.Font = new Font("Microsoft YaHei UI", 13f, FontStyle.Bold);
             _statusTitle.TextAlign = ContentAlignment.MiddleLeft;
             _statusTitle.BackColor = Color.Transparent;
@@ -124,8 +125,8 @@ namespace SilverPalaceCleanup
 
             _statusDetail = new Label();
             _statusDetail.AutoSize = false;
-            _statusDetail.Location = new Point(70, 49);
-            _statusDetail.Size = new Size(506, 32);
+            _statusDetail.Location = new Point(70, 54);
+            _statusDetail.Size = new Size(510, 38);
             _statusDetail.Font = new Font("Microsoft YaHei UI", 9.2f, FontStyle.Regular);
             _statusDetail.ForeColor = Muted;
             _statusDetail.TextAlign = ContentAlignment.TopLeft;
@@ -134,30 +135,39 @@ namespace SilverPalaceCleanup
 
             Label pathLabel = new Label();
             pathLabel.AutoSize = false;
-            pathLabel.Location = new Point(26, 210);
-            pathLabel.Size = new Size(590, 24);
+            pathLabel.Location = new Point(26, 213);
+            pathLabel.Size = new Size(590, 22);
             pathLabel.Font = new Font("Microsoft YaHei UI", 9f, FontStyle.Regular);
             pathLabel.ForeColor = Ink;
             pathLabel.AutoEllipsis = true;
             pathLabel.Text = "位置：" + _displayPath;
             Controls.Add(pathLabel);
 
+            _identityLabel = new Label();
+            _identityLabel.AutoSize = false;
+            _identityLabel.Location = new Point(26, 235);
+            _identityLabel.Size = new Size(590, 22);
+            _identityLabel.Font = new Font("Microsoft YaHei UI", 9f, FontStyle.Regular);
+            _identityLabel.ForeColor = Amber;
+            _identityLabel.AutoEllipsis = true;
+            Controls.Add(_identityLabel);
+
             Label notes = new Label();
             notes.AutoSize = false;
-            notes.Location = new Point(26, 244);
-            notes.Size = new Size(590, 116);
+            notes.Location = new Point(26, 268);
+            notes.Size = new Size(590, 138);
             notes.Font = new Font("Microsoft YaHei UI", 8.8f, FontStyle.Regular);
             notes.ForeColor = Muted;
             notes.Text =
-                "清理范围：DXCache 顶层的全部 .nvph 文件（保留 .dat、其他文件和子目录）。\r\n" +
-                "• 这些缓存由全机 DirectX 程序共享，无法可靠按游戏区分。\r\n" +
-                "• 清理后游戏首次启动会重新编译着色器，可能暂时变慢或卡顿。\r\n" +
-                "• 游戏或其残留进程仍在时不会清理；被其他程序占用的文件会跳过。";
+                "• 保留主键 77f0aa1f 的现有缓存，只清理同一 exe 的 +1、+2… 旧重复组。\r\n" +
+                "• 其他程序应用键不同，不会被删；无法识别的文件一律保留。\r\n" +
+                "• 游戏或残留进程仍在时不会清理；被其他程序占用的文件会跳过并报告。\r\n" +
+                "• 不删除游戏文件、更新或存档；旧重复组若再次需要，游戏会重新生成。";
             Controls.Add(notes);
 
             _refreshButton = new Button();
             _refreshButton.Text = "刷新";
-            _refreshButton.Location = new Point(24, 391);
+            _refreshButton.Location = new Point(24, 431);
             _refreshButton.Size = new Size(100, 40);
             _refreshButton.FlatStyle = FlatStyle.Flat;
             _refreshButton.FlatAppearance.BorderSize = 1;
@@ -170,8 +180,8 @@ namespace SilverPalaceCleanup
             Controls.Add(_refreshButton);
 
             _cleanButton = new Button();
-            _cleanButton.Text = "清空 DXCache";
-            _cleanButton.Location = new Point(390, 391);
+            _cleanButton.Text = "清理重复缓存";
+            _cleanButton.Location = new Point(390, 431);
             _cleanButton.Size = new Size(226, 40);
             _cleanButton.FlatStyle = FlatStyle.Flat;
             _cleanButton.FlatAppearance.BorderSize = 0;
@@ -194,11 +204,13 @@ namespace SilverPalaceCleanup
             catch (Exception error)
             {
                 SetState(Red, "扫描着色器缓存失败", error.Message, false);
+                _identityLabel.Text = "";
                 return;
             }
 
             if (!_info.Exists)
             {
+                _identityLabel.Text = "";
                 SetState(
                     Amber,
                     "没有找到 NVIDIA DXCache 目录",
@@ -207,26 +219,69 @@ namespace SilverPalaceCleanup
                 return;
             }
 
-            if (_info.FileCount == 0)
+            if (_info.TotalFileCount == 0)
             {
+                _identityLabel.Text = "";
                 SetState(
                     Green,
-                    "没有可清理的着色器缓存",
-                    "DXCache 中目前没有 .nvph 文件。",
+                    "DXCache 中没有着色器缓存",
+                    "目前没有 .nvph 文件可检查。",
                     false);
                 return;
             }
 
-            string detail = string.Format(
-                "{0} 个 .nvph 文件 · 最近写入 {1}",
-                _info.FileCount,
-                _info.NewestWriteTime.HasValue
-                    ? _info.NewestWriteTime.Value.ToString("yyyy-MM-dd HH:mm")
-                    : "未知");
+            if (_info.PrimaryFileCount == 0 && _info.DuplicateFileCount == 0)
+            {
+                _identityLabel.Text = "识别：未匹配到 SilverPalace 应用键 77f0aa1f";
+                SetState(
+                    Green,
+                    "没有发现 SilverPalace 的重复缓存",
+                    string.Format(
+                        "DXCache 的 {0} 个 .nvph 均不属于已确认的 SilverPalace 应用键，全部保留。",
+                        _info.TotalFileCount),
+                    false);
+                return;
+            }
+
+            string keyList = JoinKeys(_info.DuplicateAppKeys);
+            if (_info.PrimaryFileCount == 0)
+            {
+                _identityLabel.Text = "识别：缺少主键 77f0aa1f，拒绝仅凭额外组清理";
+                SetState(
+                    Amber,
+                    "缺少 SilverPalace 主缓存，未允许清理",
+                    "只发现更高序号的应用键组，无法确认归属。为避免误删，本工具不会清理它们。",
+                    false);
+                return;
+            }
+
+            int gameFiles = _info.PrimaryFileCount + _info.DuplicateFileCount;
+            long gameBytes = _info.PrimaryBytes + _info.DuplicateBytes;
+            if (_info.DuplicateFileCount == 0)
+            {
+                _identityLabel.Text = "识别：主键 77f0aa1f（保留）· 未发现额外重复组";
+                SetState(
+                    Green,
+                    "没有可清理的重复缓存",
+                    string.Format(
+                        "SilverPalace 共 {0} 个文件（{1}），全部属于需要保留的主缓存。",
+                        _info.PrimaryFileCount,
+                        ShaderCacheManager.FormatBytes(_info.PrimaryBytes)),
+                    false);
+                return;
+            }
+
+            _identityLabel.Text = "识别：保留主键 77f0aa1f · 仅清理额外重复组 " + keyList;
             SetState(
                 Amber,
-                string.Format("DXCache 占用约 {0}", ShaderCacheManager.FormatBytes(_info.TotalBytes)),
-                detail,
+                string.Format("可清理重复缓存约 {0}", ShaderCacheManager.FormatBytes(_info.DuplicateBytes)),
+                string.Format(
+                    "SilverPalace 共 {0} 个文件（{1}）；保留主缓存 {2} 个（{3}），{4} 个重复缓存可清理。",
+                    gameFiles,
+                    ShaderCacheManager.FormatBytes(gameBytes),
+                    _info.PrimaryFileCount,
+                    ShaderCacheManager.FormatBytes(_info.PrimaryBytes),
+                    _info.DuplicateFileCount),
                 true);
         }
 
@@ -244,9 +299,8 @@ namespace SilverPalaceCleanup
 
         private void CleanButton_Click(object sender, EventArgs e)
         {
-            // Never clear a cache while the game (including a windowless
-            // residual process) is running. The user can clean that first in
-            // the main window, then return here.
+            // Never clean while the game (including a windowless residual
+            // process) is running. Clean that first in the main window.
             List<GameProcessInfo> running;
             try
             {
@@ -293,27 +347,31 @@ namespace SilverPalaceCleanup
                 return;
             }
 
-            if (!_info.Exists || _info.FileCount == 0)
+            if (!_info.Exists || _info.PrimaryFileCount == 0 || _info.DuplicateFileCount == 0)
             {
                 Reload();
                 return;
             }
 
             string question =
-                "即将清空 NVIDIA DXCache 中的 .nvph 着色器缓存：\r\n\r\n" +
-                "    位置：" + _displayPath + "\r\n" +
-                string.Format("    文件：{0} 个，共约 {1}\r\n\r\n",
-                    _info.FileCount, ShaderCacheManager.FormatBytes(_info.TotalBytes)) +
-                "• 这是全机 DirectX 程序共享的缓存，无法只清理某一款游戏。\r\n" +
-                "• 清理后首次启动游戏会重新编译着色器，可能变慢或短暂卡顿。\r\n" +
-                "• 不会删除 .dat、其他文件、游戏文件或存档。\r\n" +
-                "• 正被其他程序占用的文件会跳过。\r\n\r\n" +
-                "请确认没有其他重要游戏或 3D 程序正在使用缓存。是否继续？";
+                "只清理《白银之城》的旧重复缓存组：\r\n\r\n" +
+                "    将删除：" + string.Format("{0} 个文件，约 {1}\r\n",
+                    _info.DuplicateFileCount, ShaderCacheManager.FormatBytes(_info.DuplicateBytes)) +
+                "    应用键：" + JoinKeys(_info.DuplicateAppKeys) + "\r\n\r\n" +
+                "    将保留：" + string.Format("主键 77f0aa1f 的 {0} 个文件（{1}）\r\n",
+                    _info.PrimaryFileCount, ShaderCacheManager.FormatBytes(_info.PrimaryBytes)) +
+                string.Format("    其他程序：{0} 个文件（{1}）完全不动\r\n\r\n",
+                    _info.OtherFileCount, ShaderCacheManager.FormatBytes(_info.OtherBytes)) +
+                "• 只删除 NVIDIA DXCache 中匹配上述重复应用键的 .nvph 文件。\r\n" +
+                "• 当前主缓存和其他游戏/程序的缓存不在清理范围。\r\n" +
+                "• 被占用的文件会跳过；不会删除游戏文件、更新或存档。\r\n" +
+                "• 旧重复组若以后再次被某个多开实例需要，会重新生成。\r\n\r\n" +
+                "是否继续？";
 
             DialogResult answer = MessageBox.Show(
                 this,
                 question,
-                "确认清空 NVIDIA 着色器缓存",
+                "确认清理重复缓存",
                 MessageBoxButtons.YesNo,
                 MessageBoxIcon.Warning,
                 MessageBoxDefaultButton.Button2);
@@ -329,7 +387,7 @@ namespace SilverPalaceCleanup
             ShaderCacheCleanupResult result;
             try
             {
-                result = ShaderCacheManager.Clean(_cacheDirectory);
+                result = ShaderCacheManager.CleanDuplicates(_cacheDirectory);
             }
             catch (Exception error)
             {
@@ -337,7 +395,7 @@ namespace SilverPalaceCleanup
                 _refreshButton.Enabled = true;
                 MessageBox.Show(
                     this,
-                    "清理缓存时发生错误：\r\n" + error.Message,
+                    "清理重复缓存时发生错误：\r\n" + error.Message,
                     "清理失败",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Error);
@@ -348,31 +406,39 @@ namespace SilverPalaceCleanup
             UseWaitCursor = false;
             _refreshButton.Enabled = true;
 
+            if (!string.IsNullOrEmpty(result.BlockedReason))
+            {
+                SetState(Amber, "未执行清理", result.BlockedReason, false);
+                return;
+            }
+
+            ShaderCacheInfo after = null;
             try
             {
-                _info = ShaderCacheManager.Scan(_cacheDirectory);
+                after = ShaderCacheManager.Scan(_cacheDirectory);
             }
             catch
             {
-                _info = null;
             }
 
-            int remainingFiles = _info == null ? -1 : _info.FileCount;
-            long remainingBytes = _info == null ? 0 : _info.TotalBytes;
             string released = ShaderCacheManager.FormatBytes(result.DeletedBytes);
-
             if (result.Failures.Count > 0)
             {
                 string title = result.DeletedFiles > 0
-                    ? string.Format("已释放 {0}，仍有 {1} 个文件未清理", released, result.Failures.Count)
-                    : string.Format("{0} 个文件未能清理", result.Failures.Count);
-                string detail = remainingFiles >= 0
+                    ? string.Format("已释放 {0}，仍有 {1} 个重复文件未清理", released, result.Failures.Count)
+                    : string.Format("{0} 个重复文件未能清理", result.Failures.Count);
+                string detail = after != null && after.PrimaryFileCount > 0
                     ? string.Format(
-                        "成功删除 {0} 个，跳过 {1} 个。剩余约 {2}；被占用的文件请关闭相关程序或重启后再试。",
-                        result.DeletedFiles, result.Failures.Count,
-                        ShaderCacheManager.FormatBytes(remainingBytes))
-                    : "已删除部分文件，但有文件未能清理。请关闭相关程序或重启后再试。";
-                SetState(Amber, title, detail, remainingFiles > 0);
+                        "成功删除 {0} 个，跳过 {1} 个。主缓存未动；被占用的文件请关闭相关程序或重启后再试。",
+                        result.DeletedFiles, result.Failures.Count)
+                    : string.Format(
+                        "成功删除 {0} 个，跳过 {1} 个。请点击“刷新”查看当前状态。",
+                        result.DeletedFiles, result.Failures.Count);
+                SetState(
+                    Amber,
+                    title,
+                    detail,
+                    after != null && after.PrimaryFileCount > 0 && after.DuplicateFileCount > 0);
                 ShowFailureDetails(result);
                 return;
             }
@@ -383,27 +449,26 @@ namespace SilverPalaceCleanup
                 return;
             }
 
-            if (remainingFiles == 0)
+            if (after != null && after.DuplicateFileCount == 0)
             {
                 SetState(
                     Green,
                     string.Format("清理完成，已释放 {0}", released),
                     string.Format(
-                        "已删除 {0} 个 .nvph 文件。首次进入游戏时会重新编译着色器，短暂卡顿属于正常现象。",
-                        result.DeletedFiles),
+                        "已删除 {0} 个旧重复缓存；主缓存（{1} 个，{2}）和其他程序的缓存均未改动。",
+                        result.DeletedFiles,
+                        after.PrimaryFileCount,
+                        ShaderCacheManager.FormatBytes(after.PrimaryBytes)),
                     false);
                 return;
             }
 
-            if (remainingFiles > 0)
+            if (after != null)
             {
                 SetState(
                     Amber,
-                    string.Format("已释放 {0}，但检测到新缓存", released),
-                    string.Format(
-                        "已删除 {0} 个；清理后又出现 {1} 个（约 {2}）。通常是后台程序重新写入，可关闭 NVIDIA App/录制后再刷新。",
-                        result.DeletedFiles, remainingFiles,
-                        ShaderCacheManager.FormatBytes(remainingBytes)),
+                    string.Format("已释放 {0}，又发现 {1} 个重复文件", released, after.DuplicateFileCount),
+                    "可能是后台程序重新生成了同名重复组。可关闭相关程序后再刷新重试。",
                     true);
                 return;
             }
@@ -411,14 +476,14 @@ namespace SilverPalaceCleanup
             SetState(
                 Green,
                 string.Format("清理完成，已释放 {0}", released),
-                string.Format("已删除 {0} 个 .nvph 文件。请点击“刷新”查看当前缓存状态。", result.DeletedFiles),
+                string.Format("已删除 {0} 个旧重复缓存。请点击“刷新”查看状态。", result.DeletedFiles),
                 false);
         }
 
         private void ShowFailureDetails(ShaderCacheCleanupResult result)
         {
             StringBuilder message = new StringBuilder();
-            message.AppendLine("以下缓存文件没有被删除（通常是被其他程序占用）：");
+            message.AppendLine("以下重复缓存文件没有被删除（通常是被其他程序占用）：");
             message.AppendLine();
 
             int shown = 0;
@@ -443,13 +508,34 @@ namespace SilverPalaceCleanup
             }
 
             message.AppendLine();
-            message.AppendLine("关闭 NVIDIA App / 叠加层 / 录制或其他游戏后，点击“刷新”再试；重启电脑也能释放占用。");
+            message.AppendLine("主缓存和其他程序的缓存没有被改动。关闭相关程序后点击“刷新”再试；重启电脑也能释放占用。");
             MessageBox.Show(
                 this,
                 message.ToString(),
-                "部分缓存被占用",
+                "部分重复缓存被占用",
                 MessageBoxButtons.OK,
                 MessageBoxIcon.Information);
+        }
+
+        private static string JoinKeys(List<uint> keys)
+        {
+            if (keys == null || keys.Count == 0)
+            {
+                return "无";
+            }
+
+            StringBuilder text = new StringBuilder();
+            for (int index = 0; index < keys.Count; index++)
+            {
+                if (index > 0)
+                {
+                    text.Append("、");
+                }
+
+                text.Append(keys[index].ToString("x8"));
+            }
+
+            return text.ToString();
         }
     }
 }

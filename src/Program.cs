@@ -75,7 +75,7 @@ namespace SilverPalaceCleanup
             header.Controls.Add(heading);
 
             Label subheading = new Label();
-            subheading.Text = "残留进程清理 · NVIDIA 着色器缓存清理";
+            subheading.Text = "残留进程清理 · SilverPalace 重复着色器缓存清理";
             subheading.AutoSize = false;
             subheading.Location = new Point(25, 49);
             subheading.Size = new Size(590, 24);
@@ -151,7 +151,7 @@ namespace SilverPalaceCleanup
             _footNote.Font = new Font("Microsoft YaHei UI", 8.5f, FontStyle.Regular);
             _footNote.ForeColor = Muted;
             _footNote.Text =
-                "残留进程：只清理无窗口的 SilverPalace 主进程；着色器缓存：退出游戏后手动清空。\r\n" +
+                "残留进程：只清理无窗口的 SilverPalace 主进程；着色器缓存：只清旧重复组。\r\n" +
                 "不会关闭启动器或 NVIDIA 进程，无后台常驻、不联网、不改动游戏设置。";
             Controls.Add(_footNote);
 

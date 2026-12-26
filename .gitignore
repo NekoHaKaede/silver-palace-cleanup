@@ -15,3 +15,6 @@ tests/wrong/
 # OS metadata
 Thumbs.db
 .DS_Store
+
+# A user-downloaded copy placed beside the source tree; the release artifact is in dist/
+/SilverPalaceCleanup.exe
