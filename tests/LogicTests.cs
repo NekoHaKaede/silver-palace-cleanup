@@ -182,6 +182,59 @@ internal static class LogicTests
         }
     }
 
+    private static void RunMonitorMetadataTests(string baseDir)
+    {
+        int pid;
+        string valid =
+            "{\r\n  \"game_pid\": 17196,\r\n  \"shutdown\": true,\r\n" +
+            "  \"appName\": \"com.happyelements.silverpalace.pc\",\r\n" +
+            "  \"version\": \"1.0.0.0\"\r\n}";
+        Check(GameProcessManager.TryParseMonitorMetadata(valid, out pid) && pid == 17196,
+            "launcher monitor metadata yields the recorded game PID");
+        Check(!GameProcessManager.TryParseMonitorMetadata(
+            "{\"game_pid\": 17196, \"appName\": \"unrelated.application\"}", out pid),
+            "monitor metadata from another application is rejected");
+        Check(!GameProcessManager.TryParseMonitorMetadata(
+            "{\"game_pid\": 0, \"appName\": \"com.happyelements.silverpalace.pc\"}", out pid),
+            "monitor metadata with an invalid PID is rejected");
+        Check(!GameProcessManager.TryParseMonitorMetadata(
+            "{\"shutdown\": true, \"appName\": \"com.happyelements.silverpalace.pc\"}", out pid),
+            "monitor metadata without a PID is rejected");
+
+        string launcher = Path.Combine(baseDir, "launcher-fixture");
+        string oldVersion = Path.Combine(launcher, "1.2.7.1000");
+        string newVersion = Path.Combine(launcher, "1.2.8.2416");
+        try
+        {
+            Directory.CreateDirectory(oldVersion);
+            Directory.CreateDirectory(newVersion);
+            string oldMeta = Path.Combine(oldVersion, "hesdk_monitor_meta.json");
+            string newMeta = Path.Combine(newVersion, "hesdk_monitor_meta.json");
+            File.WriteAllText(oldMeta, valid.Replace("17196", "11111"));
+            File.WriteAllText(newMeta, valid.Replace("17196", "22222"));
+            File.SetLastWriteTimeUtc(oldMeta, new DateTime(2026, 12, 20, 0, 0, 0, DateTimeKind.Utc));
+            File.SetLastWriteTimeUtc(newMeta, new DateTime(2026, 12, 26, 0, 0, 0, DateTimeKind.Utc));
+            int hinted;
+            Check(GameProcessManager.TryGetHintedGamePid(launcher, out hinted) && hinted == 22222,
+                "launcher metadata hint chooses the newest launcher version");
+
+            File.Delete(newMeta);
+            Check(GameProcessManager.TryGetHintedGamePid(launcher, out hinted) && hinted == 11111,
+                "launcher metadata hint falls back to the next valid version");
+            Directory.Delete(newVersion, true);
+            Directory.Delete(oldVersion, true);
+            Check(!GameProcessManager.TryGetHintedGamePid(launcher, out hinted),
+                "launcher directory without metadata does not produce a PID hint");
+        }
+        finally
+        {
+            if (Directory.Exists(launcher))
+            {
+                Directory.Delete(launcher, true);
+            }
+        }
+    }
+
     private static int Main()
     {
         Check(GameProcessManager.IsExpectedImagePath(
@@ -201,6 +254,7 @@ internal static class LogicTests
 
         string baseDir = AppDomain.CurrentDomain.BaseDirectory;
         RunShaderCacheTests(baseDir);
+        RunMonitorMetadataTests(baseDir);
 
         string fixture = Path.GetFullPath(Path.Combine(baseDir,
             @"fixture\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-Shipping.exe"));

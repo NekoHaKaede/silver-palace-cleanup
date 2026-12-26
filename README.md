@@ -60,9 +60,10 @@
 
 ## 下载与使用
 
-**推荐：[从 GitHub Releases 下载 v1.2.0](https://github.com/NekoHaKaede/silver-palace-cleanup/releases/latest)**，
+**推荐：[从 GitHub Releases 下载 v1.2.1](https://github.com/NekoHaKaede/silver-palace-cleanup/releases/latest)**，
 直接获取 `SilverPalaceCleanup.exe` 和 `SHA256SUMS.txt`。也可以使用仓库中的
 [`dist/SilverPalaceCleanup.exe`](dist/SilverPalaceCleanup.exe)，无需安装。
+旧版可执行文件不会自动更新；请用新版覆盖或删除旧副本后再运行。
 
 ### 一、清理残留的游戏进程
 
@@ -115,6 +116,28 @@
 本工具对应用键的识别基于实测的 NVIDIA 610.88 命名规则。若未来驱动改变命名方式，
 最可能的结果是找不到可确认的重复组而不删除任何东西，而不是误删其他程序。
 
+### v1.2.1：修复受限启动上下文检测不到残留进程
+
+Windows 的 Mandatory Integrity Level 会影响进程枚举。实测发现：从聊天/附件卡片等
+外壳启动的进程可能运行在 **Low 完整性 (0x1000)**，此时
+`Process.GetProcessesByName` 会返回空列表，即使游戏残留进程仍然存在；手动从
+资源管理器双击的进程通常是 **Medium (0x2000)**，可以看到它。游戏进程自身可能是
+High (0x3000)，但 Low 上下文仍可用原生 API 按 PID 查询其路径。因此 v1.2.0 与
+v1.0.0 在该环境下表现不同并不是版本回归。
+
+v1.2.1 的修复：
+
+- 仍先按进程名正常枚举。
+- 若没有找到，则从卸载注册表项 `SilverPalaceLauncherCN` 的 `InstallLocation`
+  找到启动器，读取最新版本目录的 `hesdk_monitor_meta.json` 中的 `game_pid`。
+- 用原生 `OpenProcess + QueryFullProcessImageNameW` 验证该 PID 的可执行路径必须精确
+  匹配 `...\SilverPalace\Binaries\Win64\SilverPalaceClient-Win64-Shipping.exe`；
+  PID 已退出、被复用或路径不符时一律忽略。
+- 用 `EnumWindows` 判断该 PID 是否有可见窗口，沿用“有窗口则拒绝清理”的安全规则。
+
+建议仍从文件资源管理器直接双击运行新版；如果是以受限上下文启动且点击清理时提示
+拒绝访问，请正常双击或右键“以管理员身份运行”。
+
 `dist/SilverPalaceCleanup.exe` 是本地编译的 .NET Framework 4.8 WinForms 程序，
 没有代码签名。Windows SmartScreen 或其他安全软件可能提示未知发布者或误报；
 请核对下方 SHA-256，或在查看源码后按下面的方法自行编译。不要关闭安全软件。
@@ -139,8 +162,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-tests.ps1
 ```
 
-共 49 项检查，包括：应用键解析/边界、主缓存保留、其他程序缓存保留、未知文件名保留、
-占用文件跳过与重试、无主键时拒绝清理、子目录不递归、`.dat`/无关文件不删，以及进程保护逻辑。
+共 56 项检查，包括：应用键解析/边界、主缓存保留、其他程序缓存保留、未知文件名保留、
+占用文件跳过与重试、无主键时拒绝清理、子目录不递归、`.dat`/无关文件不删，以及进程保护逻辑、
+启动器监控元数据解析、错误应用和无效 PID 拒绝、选择最新启动器版本等。
 
 如需重新生成两张界面预览（缓存窗口只读本机缓存大小，不会删除）：
 
@@ -167,16 +191,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-tests.ps1 -Rende
 
 ## 当前构建
 
-- 版本：1.2.0.0
+- 版本：1.2.1.0
 - 文件：`dist/SilverPalaceCleanup.exe`
-- 大小：36,352 字节
-- SHA-256：`53B66CA4C6B57F9466CB2B1FB118F08C602797BEE3363FE4834608B72287A5C3`
+- 大小：40,960 字节
+- SHA-256：`680AAEAB3E233C1E5D277100B38CEF9813EF0D8EC3D843EA77792D8CF6138BAD`
 
 这是仓库内发布文件的哈希。重新编译后 PE 时间戳等元数据可能变化，因此新生成文件的
 哈希不保证与发布文件逐字节一致；以本页列出的发布文件为准。
 
 ## 版本记录
 
+- **v1.2.1**：修复从 Low 完整性/受限上下文启动时检测不到残留进程；增加基于启动器
+  `hesdk_monitor_meta.json` 的 `game_pid` 备用路径与原生路径、窗口校验。
 - **v1.2.0**：改用应用键识别，只清理《白银之城》的旧重复实例缓存组；保留主缓存
   和其他所有程序的缓存。取代 v1.1.0 的“清空整个 DXCache”。
 - **v1.1.0**：曾新增整个 DXCache 的 `.nvph` 清理；清理范围过宽，不建议继续使用。
