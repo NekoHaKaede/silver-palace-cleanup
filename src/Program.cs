@@ -37,13 +37,14 @@ namespace SilverPalaceCleanup
         private readonly Label _statusDetail;
         private readonly ListView _processList;
         private readonly Button _refreshButton;
+        private readonly Button _cacheButton;
         private readonly Button _cleanButton;
         private readonly Label _footNote;
         private List<GameProcessInfo> _scan = new List<GameProcessInfo>();
 
         public MainForm()
         {
-            Text = "SilverPalace 残留进程清理";
+            Text = "SilverPalace 清理工具";
             Font = new Font("Microsoft YaHei UI", 9.5f, FontStyle.Regular);
             BackColor = Page;
             ForeColor = Ink;
@@ -63,7 +64,7 @@ namespace SilverPalaceCleanup
             Controls.Add(header);
 
             Label heading = new Label();
-            heading.Text = "SilverPalace 残留进程清理";
+            heading.Text = "SilverPalace 清理工具";
             heading.AutoSize = false;
             heading.Location = new Point(24, 13);
             heading.Size = new Size(592, 36);
@@ -74,7 +75,7 @@ namespace SilverPalaceCleanup
             header.Controls.Add(heading);
 
             Label subheading = new Label();
-            subheading.Text = "游戏退出后手动运行 · 只清理 SilverPalace 主进程";
+            subheading.Text = "残留进程清理 · NVIDIA 着色器缓存清理";
             subheading.AutoSize = false;
             subheading.Location = new Point(25, 49);
             subheading.Size = new Size(590, 24);
@@ -150,14 +151,14 @@ namespace SilverPalaceCleanup
             _footNote.Font = new Font("Microsoft YaHei UI", 8.5f, FontStyle.Regular);
             _footNote.ForeColor = Muted;
             _footNote.Text =
-                "仅匹配 " + GameProcessManager.ProcessName + ".exe；游戏窗口仍在时不会清理。\r\n" +
+                "残留进程：只清理无窗口的 SilverPalace 主进程；着色器缓存：退出游戏后手动清空。\r\n" +
                 "不会关闭启动器或 NVIDIA 进程，无后台常驻、不联网、不改动游戏设置。";
             Controls.Add(_footNote);
 
             _refreshButton = new Button();
             _refreshButton.Text = "刷新";
             _refreshButton.Location = new Point(24, 427);
-            _refreshButton.Size = new Size(100, 40);
+            _refreshButton.Size = new Size(92, 40);
             _refreshButton.FlatStyle = FlatStyle.Flat;
             _refreshButton.FlatAppearance.BorderSize = 1;
             _refreshButton.FlatAppearance.BorderColor = Color.FromArgb(190, 202, 216);
@@ -167,6 +168,20 @@ namespace SilverPalaceCleanup
             _refreshButton.Cursor = Cursors.Hand;
             _refreshButton.Click += delegate { RefreshScan(null); };
             Controls.Add(_refreshButton);
+
+            _cacheButton = new Button();
+            _cacheButton.Text = "着色器缓存…";
+            _cacheButton.Location = new Point(124, 427);
+            _cacheButton.Size = new Size(158, 40);
+            _cacheButton.FlatStyle = FlatStyle.Flat;
+            _cacheButton.FlatAppearance.BorderSize = 1;
+            _cacheButton.FlatAppearance.BorderColor = Color.FromArgb(234, 179, 8);
+            _cacheButton.BackColor = Color.FromArgb(254, 243, 199);
+            _cacheButton.ForeColor = Color.FromArgb(120, 53, 15);
+            _cacheButton.Font = new Font("Microsoft YaHei UI", 9.5f, FontStyle.Bold);
+            _cacheButton.Cursor = Cursors.Hand;
+            _cacheButton.Click += CacheButton_Click;
+            Controls.Add(_cacheButton);
 
             _cleanButton = new Button();
             _cleanButton.Text = "清理残留进程";
@@ -180,6 +195,16 @@ namespace SilverPalaceCleanup
             _cleanButton.Cursor = Cursors.Hand;
             _cleanButton.Click += CleanButton_Click;
             Controls.Add(_cleanButton);
+
+            RefreshScan(null);
+        }
+
+        private void CacheButton_Click(object sender, EventArgs e)
+        {
+            using (ShaderCacheForm dialog = new ShaderCacheForm())
+            {
+                dialog.ShowDialog(this);
+            }
 
             RefreshScan(null);
         }
@@ -398,7 +423,6 @@ namespace SilverPalaceCleanup
                 return;
             }
 
-            int finished = result.TerminatedPids.Count + result.AlreadyExitedPids.Count;
             string success;
             if (result.TerminatedPids.Count > 0)
             {

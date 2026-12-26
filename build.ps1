@@ -18,7 +18,8 @@ try {
     & $csc /nologo /target:winexe /platform:anycpu /optimize+ /codepage:65001 `
         "/win32manifest:$src\app.manifest" `
         /r:System.Windows.Forms.dll /r:System.Drawing.dll `
-        "/out:$output" "$src\Program.cs" "$src\GameProcessManager.cs" "$src\AssemblyInfo.cs"
+        "/out:$output" "$src\Program.cs" "$src\GameProcessManager.cs" `
+        "$src\ShaderCacheForm.cs" "$src\ShaderCacheManager.cs" "$src\AssemblyInfo.cs"
     if ($LASTEXITCODE -ne 0) {
         throw "Compilation failed with exit code $LASTEXITCODE"
     }

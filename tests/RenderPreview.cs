@@ -45,6 +45,25 @@ internal static class RenderPreview
                 bitmap.Dispose();
                 form.Close();
             }
+
+            if (args.Length > 1)
+            {
+                using (ShaderCacheForm cacheForm = new ShaderCacheForm())
+                {
+                    cacheForm.StartPosition = FormStartPosition.Manual;
+                    cacheForm.Location = new Point(-20000, -20000);
+                    cacheForm.ShowInTaskbar = false;
+                    cacheForm.Show();
+                    Application.DoEvents();
+                    Thread.Sleep(150);
+                    Application.DoEvents();
+                    Bitmap cacheBitmap = new Bitmap(cacheForm.Width, cacheForm.Height);
+                    cacheForm.DrawToBitmap(cacheBitmap, new Rectangle(0, 0, cacheForm.Width, cacheForm.Height));
+                    cacheBitmap.Save(args[1], System.Drawing.Imaging.ImageFormat.Png);
+                    cacheBitmap.Dispose();
+                    cacheForm.Close();
+                }
+            }
         }
         finally
         {

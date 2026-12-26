@@ -19,6 +19,7 @@ if (-not (Test-Path -LiteralPath $csc)) {
 if (-not $PreviewPath) {
     $PreviewPath = Join-Path $root 'docs\ui-preview.png'
 }
+$shaderPreviewPath = Join-Path $root 'docs\ui-shader-cache-preview.png'
 
 # Verify before deleting a prior test build from within this repository.
 $resolvedTests = (Resolve-Path -LiteralPath $tests).Path
@@ -39,7 +40,7 @@ try {
 
     Write-Host 'Compiling logic tests...'
     & $csc /nologo /target:exe /optimize+ /codepage:65001 /r:System.dll `
-        "/out:$build\LogicTests.exe" "$tests\LogicTests.cs" "$src\GameProcessManager.cs"
+        "/out:$build\LogicTests.exe" "$tests\LogicTests.cs" "$src\GameProcessManager.cs" "$src\ShaderCacheManager.cs"
     if ($LASTEXITCODE -ne 0) { throw 'Logic test compilation failed.' }
 
     & "$build\LogicTests.exe"
@@ -49,7 +50,8 @@ try {
         Write-Host 'Rendering UI preview...'
         & $csc /nologo /target:exe /main:RenderPreview /optimize+ /codepage:65001 `
             /r:System.dll /r:System.Drawing.dll /r:System.Windows.Forms.dll `
-            "/out:$build\RenderPreview.exe" "$tests\RenderPreview.cs" "$src\Program.cs" "$src\GameProcessManager.cs"
+            "/out:$build\RenderPreview.exe" "$tests\RenderPreview.cs" "$src\Program.cs" "$src\GameProcessManager.cs" `
+            "$src\ShaderCacheForm.cs" "$src\ShaderCacheManager.cs"
         if ($LASTEXITCODE -ne 0) { throw 'Preview renderer compilation failed.' }
 
         $previewDirectory = Split-Path -Parent $PreviewPath
@@ -57,7 +59,7 @@ try {
             New-Item -ItemType Directory -Path $previewDirectory | Out-Null
         }
 
-        & "$build\RenderPreview.exe" $PreviewPath
+        & "$build\RenderPreview.exe" $PreviewPath $shaderPreviewPath
         if ($LASTEXITCODE -ne 0) { throw 'Preview rendering failed.' }
     }
 }
