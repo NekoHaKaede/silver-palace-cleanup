@@ -183,6 +183,16 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\tests\run-tests.ps1 -Rende
 - **v1.0.0**：首个公开版本，清理窗口关闭后残留的 SilverPalace 游戏主进程。
   历史版本见 [Releases](https://github.com/NekoHaKaede/silver-palace-cleanup/releases)。
 
+## 贡献者与 AI 协助
+
+- **项目所有者与维护者**：NekoHaKaede
+- **AI 开发协助**：大肥鱼（DeepSeek AI 助手，经 DeepSeek Harness 工作）
+
+大肥鱼参与了问题诊断、代码实现、缓存归属实验分析、测试、文档与发布协助。
+“大肥鱼”是本项目对所用 AI 助手的称呼，不是 GitHub 账号、仓库协作者或
+DeepSeek 官方代表；该署名不代表 DeepSeek 官方贡献或背书。
+完整说明见 [CONTRIBUTORS.md](CONTRIBUTORS.md)。
+
 ## 许可证
 
 [MIT](LICENSE)
